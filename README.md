@@ -55,18 +55,48 @@ This project is designed as a **comprehensive example** that demonstrates mioty 
 The project demonstrates **flexible, component-based organization** for mioty end-point development:
 
 ```text
-mioty-end-point-example/
+mioty-pico-endpoint/
 ├── src/                          # Application layer (easily customizable)
 │   ├── main.cpp                  # Clean entry point and main loop
 │   ├── app/                      # Application business logic
+│   │   ├── application.cpp       # Main application logic
+│   │   └── application.hpp       # Application interface
 │   └── config/                   # Centralized configuration management
+│       ├── app_config.hpp        # Application configuration
+│       ├── board_config.cpp      # Board-specific settings
+│       ├── board_config.hpp      # Board configuration interface
+│       ├── payload_config.cpp    # Payload format definitions
+│       └── payload_config.hpp    # Payload configuration interface
 ├── drivers/                      # Hardware abstraction layer (replaceable)
+│   ├── common/                   # Common driver utilities
 │   ├── mioty/                    # mioty protocol implementation
+│   │   ├── ts_unb_driver.cpp     # TS-UNB driver implementation
+│   │   ├── ts_unb_driver.hpp     # TS-UNB driver interface
+│   │   └── ts_unb_lib_wrapper.h  # Library wrapper
 │   └── sensors/                  # Sensor drivers with unified interface
+│       ├── sensor_interface.hpp  # Common sensor interface
+│       ├── humidity/             # Humidity sensor drivers
+│       └── temperature/          # Temperature sensor drivers
 ├── lib/                          # Core libraries (swappable)
-│   ├── utils/                    # Helper functions and utilities
-│   └── ts-unb-lib-rfm69/         # TS-UNB library (replaceable with commercial)
-└── docs/                         # Comprehensive documentation
+│   ├── hal/                      # Hardware abstraction layer
+│   ├── ts-unb-lib-rfm69/         # TS-UNB library (replaceable with commercial)
+│   └── utils/                    # Helper functions and utilities
+│       ├── logger.cpp            # Logging functionality
+│       ├── logger.hpp            # Logger interface
+│       ├── persistent_storage.cpp # Flash storage for frame counter
+│       ├── persistent_storage.hpp # Storage interface
+│       ├── powerbank_keepalive.cpp # Power bank compatibility
+│       └── powerbank_keepalive.hpp # Keep-alive interface
+├── docs/                         # Comprehensive documentation
+│   ├── PERSISTENT_FRAME_COUNTER.md # Frame counter storage details
+│   └── POWERBANK_KEEPALIVE.md    # Power bank compatibility guide
+├── tests/                        # Test files and examples
+│   └── test_payload.cpp          # Payload format tests
+├── build/                        # Build output directory (generated)
+├── CMakeLists.txt                # Main CMake configuration
+├── pico_sdk_import.cmake         # Pico SDK integration
+├── sample_decoder.js             # JavaScript payload decoder example
+└── README.md                     # This documentation
 ```
 
 **Key Architecture Benefits:**
@@ -139,8 +169,8 @@ Here's a visual representation of the complete setup:
 1. **Get the code:**
 
 ```bash
-git clone <your-repo-url>
-cd mioty-endpoint-example
+git clone https://github.com/phaseshifted-iot/mioty-pico-endpoint.git
+cd mioty-pico-endpoint
 ```
 
 2. **Open in VS Code:**
