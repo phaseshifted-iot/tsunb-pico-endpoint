@@ -1,0 +1,23 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "pico-default",
+            "displayName": "Raspberry Pi Pico Default",
+            "description": "Default configuration for Raspberry Pi Pico",
+            "generator": "Ninja",
+            "binaryDir": "${workspaceFolder}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "PICO_BOARD": "pico",
+                "PICO_COMPILER": "pico_arm_cortex_m0plus_gcc"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "pico-default",
+            "configurePreset": "pico-default"
+        }
+    ]
+}
