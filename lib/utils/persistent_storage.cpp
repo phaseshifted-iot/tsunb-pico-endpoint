@@ -9,7 +9,7 @@
 #include "persistent_storage.hpp"
 #include "logger.hpp"
 #include "hardware/flash.h"
-#include "pico/critical_section.h"
+#include "hardware/sync.h"
 #include <cstring>
 
 namespace PersistentStorage {
@@ -27,6 +27,38 @@ bool FrameCounterStorage::initialize() {
     }
     
     Logger::info("Initializing persistent frame counter storage...");
+    Logger::info("Flash configuration: Size=%u KB (0x%08X bytes), Sector size=%u bytes", 
+                  FLASH_SIZE / 1024, FLASH_SIZE, SECTOR_SIZE);
+    Logger::info("Storage location: Offset=0x%08X, Base addr=0x%08X", 
+                  STORAGE_SECTOR_OFFSET, STORAGE_BASE_ADDR);
+    Logger::info("Wear leveling: %u slots available (total %u bytes)", 
+                  MAX_SLOTS, MAX_SLOTS * sizeof(StorageSlot));
+    
+    // Runtime validation
+    if (FLASH_SIZE < SECTOR_SIZE) {
+        Logger::error("Invalid flash configuration: Flash size (%u) < Sector size (%u)", 
+                      FLASH_SIZE, SECTOR_SIZE);
+        return false;
+    }
+    
+    if (STORAGE_SECTOR_OFFSET >= FLASH_SIZE) {
+        Logger::error("Invalid storage offset: 0x%08X >= 0x%08X", 
+                      STORAGE_SECTOR_OFFSET, FLASH_SIZE);
+        return false;
+    }
+    
+    if (MAX_SLOTS < 1) {
+        Logger::error("Invalid configuration: No storage slots available");
+        return false;
+    }
+    
+    Logger::info("✓ Flash configuration validated for hardware");
+    
+    // Warn if using a small flash where storage might conflict with large programs
+    if (FLASH_SIZE <= 256 * 1024) {
+        Logger::warning("Small flash detected (%u KB). Ensure program size < %u KB to avoid conflicts",
+                       FLASH_SIZE / 1024, (FLASH_SIZE - SECTOR_SIZE) / 1024);
+    }
     
     // Find the latest valid slot and read the frame counter
     m_current_slot = findLatestValidSlot();
@@ -41,6 +73,13 @@ bool FrameCounterStorage::initialize() {
         m_cached_counter = 0;
         m_current_slot = 0;
         Logger::info("No existing frame counter found, starting from 0");
+        
+        // Erase the sector first (required before any writes)
+        Logger::debug("Erasing flash sector before first write");
+        if (!eraseSector()) {
+            Logger::error("Failed to erase storage sector");
+            return false;
+        }
         
         // Write initial value
         if (!writeSlot(m_current_slot, m_cached_counter)) {
@@ -133,27 +172,40 @@ uint32_t FrameCounterStorage::findLatestValidSlot() const {
 }
 
 bool FrameCounterStorage::eraseSector() {
-    Logger::debug("Erasing storage sector...");
+    Logger::debug("Erasing storage sector at offset 0x%08X...", STORAGE_SECTOR_OFFSET);
     
-    // Create a critical section for flash operation
-    critical_section_t crit_sec;
-    critical_section_init(&crit_sec);
-    critical_section_enter_blocking(&crit_sec);
+    // Disable interrupts during flash operation
+    uint32_t ints = save_and_disable_interrupts();
     
     // Erase the sector
     flash_range_erase(STORAGE_SECTOR_OFFSET, SECTOR_SIZE);
     
-    // Exit critical section
-    critical_section_exit(&crit_sec);
-    critical_section_deinit(&crit_sec);
+    // Re-enable interrupts
+    restore_interrupts(ints);
     
-    Logger::debug("Storage sector erased");
-    return true;
+    // Small delay to ensure flash is ready
+    sleep_ms(10);
+    
+    // Verify erasure by checking first few words are 0xFF
+    const uint32_t* flash_ptr = reinterpret_cast<const uint32_t*>(STORAGE_BASE_ADDR);
+    bool erased = true;
+    for (int i = 0; i < 4; i++) {
+        if (flash_ptr[i] != 0xFFFFFFFF) {
+            Logger::error("Sector erase verification failed at word %d: 0x%08X", i, flash_ptr[i]);
+            erased = false;
+            break;
+        }
+    }
+    
+    if (erased) {
+        Logger::debug("Storage sector erased and verified successfully");
+    }
+    return erased;
 }
 
 bool FrameCounterStorage::writeSlot(uint32_t slot_index, uint32_t counter) {
     if (slot_index >= MAX_SLOTS) {
-        Logger::error("Invalid slot index: %u", slot_index);
+        Logger::error("Invalid slot index: %u (max: %u)", slot_index, MAX_SLOTS - 1);
         return false;
     }
     
@@ -167,19 +219,27 @@ bool FrameCounterStorage::writeSlot(uint32_t slot_index, uint32_t counter) {
     // Calculate the offset for this slot
     uint32_t slot_offset = STORAGE_SECTOR_OFFSET + (slot_index * sizeof(StorageSlot));
     
-    Logger::debug("Writing slot %u at offset 0x%08X", slot_index, slot_offset);
+    // Safety check: ensure we're not writing beyond flash size
+    if (slot_offset + sizeof(StorageSlot) > FLASH_SIZE) {
+        Logger::error("Slot write would exceed flash size: offset=0x%08X, flash_size=0x%08X",
+                     slot_offset + sizeof(StorageSlot), FLASH_SIZE);
+        return false;
+    }
     
-    // Create a critical section for flash operation
-    critical_section_t crit_sec;
-    critical_section_init(&crit_sec);
-    critical_section_enter_blocking(&crit_sec);
+    Logger::debug("Writing slot %u at flash offset 0x%08X (XIP addr 0x%08X)", 
+                  slot_index, slot_offset, XIP_BASE + slot_offset);
+    
+    // Disable interrupts during flash operation
+    uint32_t ints = save_and_disable_interrupts();
     
     // Write the slot data
     flash_range_program(slot_offset, reinterpret_cast<const uint8_t*>(&slot), sizeof(StorageSlot));
     
-    // Exit critical section
-    critical_section_exit(&crit_sec);
-    critical_section_deinit(&crit_sec);
+    // Re-enable interrupts
+    restore_interrupts(ints);
+    
+    // Small delay to ensure write completes
+    sleep_ms(1);
     
     // Verify the write by reading back
     const StorageSlot* written_slot = reinterpret_cast<const StorageSlot*>(STORAGE_BASE_ADDR + (slot_index * sizeof(StorageSlot)));

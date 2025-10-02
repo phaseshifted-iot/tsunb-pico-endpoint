@@ -89,11 +89,27 @@ int main() {
     // Initialize stdio for debugging
     stdio_init_all();
     
-    // Create and initialize the application
-    Application app;
+    // Give time for USB serial connection
+    sleep_ms(3000);
     
+    printf("\n\n=== MIOTY PICO ENDPOINT STARTING ===\n");
+    printf("Main: stdio initialized\n");
+    
+    // Initialize LED for error indication
+    gpio_init(PICO_DEFAULT_LED_PIN);
+    gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
+    printf("Main: LED initialized on pin %d\n", PICO_DEFAULT_LED_PIN);
+    
+    // Create and initialize the application
+    printf("Main: Creating Application object...\n");
+    Application app;
+    printf("Main: Application object created\n");
+    
+    printf("Main: Starting application initialization...\n");
     if (!app.initialize()) {
         // Handle initialization failure
+        printf("\n*** INITIALIZATION FAILED ***\n");
+        printf("Main: Entering error state with LED blinking\n");
         while (true) {
             // Flash LED rapidly to indicate error
             gpio_put(PICO_DEFAULT_LED_PIN, 1);
@@ -103,8 +119,12 @@ int main() {
         }
     }
     
+    printf("Main: Initialization successful!\n");
+    printf("Main: Starting application run loop...\n");
+    
     // Run the main application loop
     app.run();
     
+    printf("Main: Application ended\n");
     return 0;
 }

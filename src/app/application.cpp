@@ -110,9 +110,11 @@ Application::~Application() {
 
 bool Application::initialize() {
     // Give time for terminal connection before logging important startup info
+    printf("Application::initialize() - Starting initialization sequence\n");
     sleep_ms(2000);
     
     // Enable debug logging if configured
+    printf("Application::initialize() - Configuring logging\n");
     if (Config::ENABLE_DEBUG_OUTPUT) {
         Logger::setLogLevel(LogLevel::DEBUG);
         Logger::debug("Debug logging enabled");
@@ -121,16 +123,24 @@ bool Application::initialize() {
     Logger::info("Initializing %s v%s", Config::APP_NAME, Config::APP_VERSION);
     
     // Initialize board configuration
+    printf("Application::initialize() - Initializing board configuration\n");
     if (!m_board_config.initialize()) {
         Logger::error("Board configuration initialization failed");
+        printf("*** BOARD CONFIG INIT FAILED ***\n");
         return false;
     }
+    printf("Application::initialize() - Board configuration OK\n");
+
     
     // Initialize persistent storage for frame counter
+    printf("Application::initialize() - Initializing persistent storage\n");
     if (!m_frame_counter_storage.initialize()) {
         Logger::error("Persistent frame counter storage initialization failed");
+        printf("*** PERSISTENT STORAGE INIT FAILED ***\n");
         return false;
     }
+    printf("Application::initialize() - Persistent storage OK\n");
+
     
     // Print unique board ID
     pico_unique_board_id_t board_id;
@@ -140,19 +150,33 @@ bool Application::initialize() {
                  board_id.id[4], board_id.id[5], board_id.id[6], board_id.id[7]);
     
     // Initialize communication systems
-    if (Config::ENABLE_MIOTY && !initializeCommunication()) {
-        Logger::error("Communication initialization failed");
-        return false;
+    printf("Application::initialize() - Checking MIOTY config (enabled: %s)\n", 
+           Config::ENABLE_MIOTY ? "YES" : "NO");
+    if (Config::ENABLE_MIOTY) {
+        printf("Application::initialize() - Initializing communication systems\n");
+        if (!initializeCommunication()) {
+            Logger::error("Communication initialization failed");
+            printf("*** COMMUNICATION INIT FAILED ***\n");
+            return false;
+        }
+        printf("Application::initialize() - Communication systems OK\n");
     }
     
     // Initialize sensors (placeholder)
+    printf("Application::initialize() - Initializing sensors\n");
     if (!initializeSensors()) {
         Logger::error("Sensor initialization failed");
+        printf("*** SENSOR INIT FAILED ***\n");
         return false;
     }
+    printf("Application::initialize() - Sensors OK\n");
+
     
     // Initialize power bank keep-alive if enabled
+    printf("Application::initialize() - Checking powerbank config (enabled: %s)\n",
+           Config::POWER_FROM_POWERBANK ? "YES" : "NO");
     if (Config::POWER_FROM_POWERBANK) {
+        printf("Application::initialize() - Initializing powerbank keep-alive\n");
         uint8_t led_gpio = Config::PowerBankKeepAlive::ENABLE_LOAD_LED_INDICATOR ? 
                           Board::LED_PIN : UINT8_MAX;
         
@@ -163,6 +187,7 @@ bool Application::initialize() {
             Config::PowerBankKeepAlive::PULSE_DURATION_MS,
             Config::PowerBankKeepAlive::USE_EXTERNAL_RESISTOR)) {
             Logger::error("Power bank keep-alive initialization failed");
+            printf("*** POWERBANK KEEP-ALIVE INIT FAILED ***\n");
             return false;
         }
         
@@ -170,6 +195,7 @@ bool Application::initialize() {
                      Board::GPIO::POWERBANK_LOAD_PIN,
                      Config::PowerBankKeepAlive::PULSE_INTERVAL_MS,
                      Config::PowerBankKeepAlive::USE_EXTERNAL_RESISTOR ? "Yes" : "No");
+        printf("Application::initialize() - Powerbank keep-alive OK\n");
     }
     
     // Initialize and log payload configuration
@@ -178,11 +204,15 @@ bool Application::initialize() {
     Logger::info("Configured sensors: %u", (unsigned)PayloadConfig::CurrentConfig::SENSOR_COUNT);
     
     // Enable watchdog if configured
+    printf("Application::initialize() - Checking watchdog config (timeout: %u ms)\n",
+           Config::WATCHDOG_TIMEOUT_MS);
     if (Config::WATCHDOG_TIMEOUT_MS > 0) {
         watchdog_enable(Config::WATCHDOG_TIMEOUT_MS, true);
         Logger::info("Watchdog enabled with %u ms timeout", Config::WATCHDOG_TIMEOUT_MS);
+        printf("Application::initialize() - Watchdog enabled\n");
     }
     
+    printf("Application::initialize() - *** ALL INITIALIZATION COMPLETE ***\n");
     Logger::info("Application initialization completed successfully");
     return true;
 }

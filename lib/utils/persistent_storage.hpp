@@ -53,10 +53,15 @@ public:
     uint32_t incrementFrameCounter();
 
 private:
-    static constexpr uint32_t FLASH_SIZE = 2 * 1024 * 1024;  // 2MB flash
-    static constexpr uint32_t SECTOR_SIZE = 4096;            // 4KB sector
+    // Use SDK constants for flash configuration - automatically adapts to different flash sizes
+    // PICO_FLASH_SIZE_BYTES can be:
+    // - 2MB (2097152 bytes) for standard Pico
+    // - 4MB, 8MB, or 16MB for boards with larger flash chips
+    // The storage will always use the LAST sector of whatever flash is present
+    static constexpr uint32_t FLASH_SIZE = PICO_FLASH_SIZE_BYTES;
+    static constexpr uint32_t SECTOR_SIZE = FLASH_SECTOR_SIZE;  // Typically 4KB (4096 bytes)
     static constexpr uint32_t STORAGE_SECTOR_OFFSET = FLASH_SIZE - SECTOR_SIZE;  // Last sector
-    static constexpr uintptr_t STORAGE_BASE_ADDR = 0x10000000 + STORAGE_SECTOR_OFFSET;  // XIP_BASE + offset
+    static constexpr uintptr_t STORAGE_BASE_ADDR = XIP_BASE + STORAGE_SECTOR_OFFSET;  // Flash base + offset
     
     // Storage slot structure
     struct StorageSlot {
@@ -68,6 +73,11 @@ private:
     
     static constexpr uint32_t MAGIC_NUMBER = 0xDEADBEEF;
     static constexpr uint32_t MAX_SLOTS = SECTOR_SIZE / sizeof(StorageSlot);
+    
+    // Compile-time checks to ensure valid configuration (must be after StorageSlot definition)
+    static_assert(FLASH_SIZE >= SECTOR_SIZE, "Flash size must be at least one sector");
+    static_assert(FLASH_SIZE % SECTOR_SIZE == 0, "Flash size must be a multiple of sector size");
+    static_assert(SECTOR_SIZE >= sizeof(StorageSlot), "Sector must be large enough for at least one slot");
     
     /**
      * @brief Calculate checksum for storage slot
