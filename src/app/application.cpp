@@ -150,9 +150,9 @@ bool Application::initialize() {
                  board_id.id[4], board_id.id[5], board_id.id[6], board_id.id[7]);
     
     // Initialize communication systems
-    printf("Application::initialize() - Checking MIOTY config (enabled: %s)\n", 
-           Config::ENABLE_MIOTY ? "YES" : "NO");
-    if (Config::ENABLE_MIOTY) {
+    printf("Application::initialize() - Checking TS-UNB config (enabled: %s)\n", 
+           Config::ENABLE_RADIO ? "YES" : "NO");
+    if (Config::ENABLE_RADIO) {
         printf("Application::initialize() - Initializing communication systems\n");
         if (!initializeCommunication()) {
             Logger::error("Communication initialization failed");
@@ -232,7 +232,7 @@ void Application::run() {
     m_last_transmission_time = to_ms_since_boot(get_absolute_time());
     
     Logger::info("Starting periodic operation with %u ms transmission interval", 
-                 Config::MIOTY_TRANSMISSION_INTERVAL_MS);
+                 Config::TX_INTERVAL_MS);
     
     uint32_t loop_counter = 0;
     
@@ -367,7 +367,7 @@ bool Application::shouldReadSensors() {
 
 bool Application::shouldTransmitData() {
     uint32_t current_time = to_ms_since_boot(get_absolute_time());
-    return (current_time - m_last_transmission_time) >= Config::MIOTY_TRANSMISSION_INTERVAL_MS;
+    return (current_time - m_last_transmission_time) >= Config::TX_INTERVAL_MS;
 }
 
 void Application::readSensors() {
@@ -428,7 +428,7 @@ void Application::transmitData() {
     
     // Get the assembled payload
     size_t payload_length;
-    const uint8_t* payload_data = m_payload_builder.getPayload(static_cast<uint8_t>(Config::Mioty::TX_POWER_DBM), &payload_length);
+    const uint8_t* payload_data = m_payload_builder.getPayload(static_cast<uint8_t>(Config::Radio::TX_POWER_DBM), &payload_length);
     
     if (payload_length == 0) {
         Logger::error("Empty payload generated, skipping transmission");
@@ -436,7 +436,7 @@ void Application::transmitData() {
     }
     
     // Log payload information
-    Logger::info("=== MIOTY TRANSMISSION #%u ===", ++m_packet_counter);
+    Logger::info("=== TS-UNB TRANSMISSION #%u ===", ++m_packet_counter);
     Logger::info("Payload size: %u bytes", (unsigned)payload_length);
     
     // Log complete payload bytes as hex
@@ -458,7 +458,7 @@ void Application::transmitData() {
     TSUNBStatus status = m_ts_unb_driver.sendData(payload_data, payload_length);
     
     if (status == TSUNBStatus::OK) {
-        Logger::info("✓ MIOTY transmission successful (packet #%u)", m_packet_counter);
+        Logger::info("✓ TS-UNB transmission successful (packet #%u)", m_packet_counter);
         
         // Save the updated frame counter to persistent storage
         uint32_t current_frame_counter = m_ts_unb_driver.getFrameCounter();
@@ -468,7 +468,7 @@ void Application::transmitData() {
         logDeviceIdentity();
         Logger::info("================================");
     } else {
-        Logger::error("✗ MIOTY transmission FAILED with status %d (packet #%u)", static_cast<int>(status), m_packet_counter);
+        Logger::error("✗ TS-UNB transmission FAILED with status %d (packet #%u)", static_cast<int>(status), m_packet_counter);
         logDeviceIdentity();
         Logger::info("================================");
         // Don't increment packet counter on failure
@@ -499,29 +499,29 @@ TSUNBDriver::NodeConfig Application::createNodeConfigFromAppConfig(const uint8_t
     TSUNBDriver::NodeConfig config;
     
     // Set configuration directly from enum values (no string parsing needed!)
-    config.region = Config::Mioty::REGION;
-    config.chip_type = Config::Mioty::CHIP_TYPE;
-    config.tx_power_dbm = Config::Mioty::TX_POWER_DBM;
+    config.region = Config::Radio::REGION;
+    config.chip_type = Config::Radio::CHIP_TYPE;
+    config.tx_power_dbm = Config::Radio::TX_POWER_DBM;
     
     // Copy network key from configuration
-    memcpy(config.network_key, Config::Mioty::NETWORK_KEY, 16);
+    memcpy(config.network_key, Config::Radio::NETWORK_KEY, 16);
     
     // Configure device identity based on settings
-    if (Config::Mioty::USE_BOARD_ID_FOR_EUI64) {
+    if (Config::Radio::USE_BOARD_ID_FOR_EUI64) {
         // Use board ID for unique EUI64
         memcpy(config.eui64, board_id, 8);
     } else {
         // Use static EUI64 from configuration
-        memcpy(config.eui64, Config::Mioty::STATIC_EUI64, 8);
+        memcpy(config.eui64, Config::Radio::STATIC_EUI64, 8);
     }
     
-    if (Config::Mioty::USE_BOARD_ID_FOR_SHORT_ADDR) {
+    if (Config::Radio::USE_BOARD_ID_FOR_SHORT_ADDR) {
         // Generate short address from last 2 bytes of board ID
         config.short_addr[0] = board_id[6];
         config.short_addr[1] = board_id[7];
     } else {
         // Use static short address from configuration
-        memcpy(config.short_addr, Config::Mioty::STATIC_SHORT_ADDR, 2);
+        memcpy(config.short_addr, Config::Radio::STATIC_SHORT_ADDR, 2);
     }
     
     // Set initial extended packet counter from persistent storage
@@ -538,9 +538,9 @@ void Application::logDeviceIdentity() const {
                  m_device_short_addr[0], m_device_short_addr[1]);
     if (Config::ENABLE_NETWORK_KEY_DEBUG) {
         Logger::info("Network Key: %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X", 
-                     Config::Mioty::NETWORK_KEY[0], Config::Mioty::NETWORK_KEY[1], Config::Mioty::NETWORK_KEY[2], Config::Mioty::NETWORK_KEY[3],
-                     Config::Mioty::NETWORK_KEY[4], Config::Mioty::NETWORK_KEY[5], Config::Mioty::NETWORK_KEY[6], Config::Mioty::NETWORK_KEY[7],
-                     Config::Mioty::NETWORK_KEY[8], Config::Mioty::NETWORK_KEY[9], Config::Mioty::NETWORK_KEY[10], Config::Mioty::NETWORK_KEY[11],
-                     Config::Mioty::NETWORK_KEY[12], Config::Mioty::NETWORK_KEY[13], Config::Mioty::NETWORK_KEY[14], Config::Mioty::NETWORK_KEY[15]);
+                     Config::Radio::NETWORK_KEY[0], Config::Radio::NETWORK_KEY[1], Config::Radio::NETWORK_KEY[2], Config::Radio::NETWORK_KEY[3],
+                     Config::Radio::NETWORK_KEY[4], Config::Radio::NETWORK_KEY[5], Config::Radio::NETWORK_KEY[6], Config::Radio::NETWORK_KEY[7],
+                     Config::Radio::NETWORK_KEY[8], Config::Radio::NETWORK_KEY[9], Config::Radio::NETWORK_KEY[10], Config::Radio::NETWORK_KEY[11],
+                     Config::Radio::NETWORK_KEY[12], Config::Radio::NETWORK_KEY[13], Config::Radio::NETWORK_KEY[14], Config::Radio::NETWORK_KEY[15]);
     }
 }

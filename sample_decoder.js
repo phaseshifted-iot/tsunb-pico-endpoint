@@ -1,7 +1,7 @@
-// MIOTY Endpoint Example Decoder for ThingsBoard Platform
+// TS-UNB Endpoint Example Decoder for ThingsBoard Platform
 // 
 // This decoder is specifically designed for use on the ThingsBoard IoT platform
-// to parse MIOTY protocol messages from Loriot network server integration.
+// to parse TS-UNB protocol messages from Loriot network server integration.
 //
 
 /** Helper Functions **/
@@ -55,7 +55,7 @@ if (Array.isArray(payload)) {
     var parsedJson = tryParseJsonFromBytes(payload);
     if (parsedJson && parsedJson.data && typeof parsedJson.data === 'string' && 
         parsedJson.protocol === 'mioty' && parsedJson.cmd === 'gw') {
-        // Valid MIOTY JSON payload
+        // Valid TS-UNB JSON payload
         payloadBytes = hexStringToBytes(parsedJson.data);
         actualMetadata = parsedJson;
     } else {
@@ -125,8 +125,8 @@ if (deviceEUI === 'unknown') {
     throw new Error("Device EUI is unknown - data routing rejected");
 }
 
-var deviceName = 'mioty-node-' + deviceEUI.slice(-4);
-var deviceType = 'mioty-example-node-temperature';
+var deviceName = 'tsunb-node-' + deviceEUI.slice(-4);
+var deviceType = 'tsunb-example-node-temperature';
 var groupName = 'Example nodes';
 var manufacturer = 'Open Source Project';
 

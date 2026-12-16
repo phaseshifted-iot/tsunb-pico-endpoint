@@ -1,8 +1,8 @@
 /**
  * @file payload_config.hpp
- * @brief MIOTY payload structure configuration
+ * @brief TS-UNB payload structure configuration
  * 
- * This file defines the structure and content of data payloads sent via MIOTY.
+ * This file defines the structure and content of data payloads sent via TS-UNB.
  * It provides a flexible way to define what information goes into which byte
  * of the transmission payload.
  * 
@@ -19,7 +19,7 @@ namespace PayloadConfig {
     // Payload structure version for compatibility tracking
     constexpr uint8_t PAYLOAD_VERSION = 1;
     
-    // Maximum payload size for MIOTY transmission
+    // Maximum payload size for TS-UNB transmission
     constexpr size_t MAX_PAYLOAD_SIZE = 245;
     
     // Trigger types that can cause an uplink transmission

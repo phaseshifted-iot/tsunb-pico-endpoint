@@ -86,7 +86,7 @@ This file is part of a Third-Party Modified Version of the Fraunhofer TS-UNB-Lib
 #include "../config/app_config.hpp"
 #include "../config/board_config.hpp"
 #include "../config/payload_config.hpp"
-#include "../../drivers/mioty/ts_unb_driver.hpp"
+#include "../../drivers/tsunb/ts_unb_driver.hpp"
 #include "../../drivers/sensors/temperature/rp2040_temp_sensor.hpp"
 #include "../../lib/utils/logger.hpp"
 #include "../../lib/utils/powerbank_keepalive.hpp"

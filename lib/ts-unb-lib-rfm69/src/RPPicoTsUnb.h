@@ -69,6 +69,8 @@ Am Wolfsmantel 33
 ks-contracts@iis.fraunhofer.de
 
 This file is part of a Third-Party Modified Version of the Fraunhofer TS-UNB-Lib.
+Changed by phaseshifted-iot: board pin macros (2025); renamed MIOTY_SPI_* to RADIO_SPI_*
+and comments to TS-UNB (December 2026).
 
 ----------------------------------------------------------------------------- */
 
@@ -106,12 +108,12 @@ This file is part of a Third-Party Modified Version of the Fraunhofer TS-UNB-Lib
 /**
  * @brief SPI interface used for communication with the transceiver (from board config)
  */
-#define SPI_INTERFACE	MIOTY_SPI_INTERFACE
+#define SPI_INTERFACE	RADIO_SPI_INTERFACE
 
 /**
  * @brief SPI baud rate for communication (from board config)
  */
-#define SPI_BAUDRATE	Board::Comm::MIOTY_SPI_BAUDRATE
+#define SPI_BAUDRATE	Board::Comm::RADIO_SPI_BAUDRATE
 
 namespace TsUnbLib {
 namespace RPPico {
@@ -222,13 +224,13 @@ public:
 	 * @brief Initialization of the SPI interface
 	 */
 	void spiInit(void) {
-		gpio_init(Board::GPIO::MIOTY_SPI_CS);
-		gpio_set_dir(Board::GPIO::MIOTY_SPI_CS, GPIO_OUT);
-		gpio_put(Board::GPIO::MIOTY_SPI_CS, 1);
+		gpio_init(Board::GPIO::RADIO_SPI_CS);
+		gpio_set_dir(Board::GPIO::RADIO_SPI_CS, GPIO_OUT);
+		gpio_put(Board::GPIO::RADIO_SPI_CS, 1);
 
-		gpio_set_function(Board::GPIO::MIOTY_SPI_MISO, GPIO_FUNC_SPI);
-		gpio_set_function(Board::GPIO::MIOTY_SPI_SCK, GPIO_FUNC_SPI);
-		gpio_set_function(Board::GPIO::MIOTY_SPI_MOSI, GPIO_FUNC_SPI);
+		gpio_set_function(Board::GPIO::RADIO_SPI_MISO, GPIO_FUNC_SPI);
+		gpio_set_function(Board::GPIO::RADIO_SPI_SCK, GPIO_FUNC_SPI);
+		gpio_set_function(Board::GPIO::RADIO_SPI_MOSI, GPIO_FUNC_SPI);
 
 		spi_init(SPI_INTERFACE, SPI_BAUDRATE);
 	}
@@ -238,10 +240,10 @@ public:
 	 */
 	void spiDeinit(void) {
 		spi_deinit(SPI_INTERFACE);
-		gpio_init(Board::GPIO::MIOTY_SPI_MISO);
-		gpio_init(Board::GPIO::MIOTY_SPI_SCK);
-		gpio_init(Board::GPIO::MIOTY_SPI_MOSI);
-		gpio_init(Board::GPIO::MIOTY_SPI_CS);
+		gpio_init(Board::GPIO::RADIO_SPI_MISO);
+		gpio_init(Board::GPIO::RADIO_SPI_SCK);
+		gpio_init(Board::GPIO::RADIO_SPI_MOSI);
+		gpio_init(Board::GPIO::RADIO_SPI_CS);
 	}
 
 
@@ -252,9 +254,9 @@ public:
 	 * @param numBytes Number of bytes to be transmitted
 	 */
 	void spiSend(const uint8_t* const dataOut, const uint8_t numBytes) {
-		gpio_put(Board::GPIO::MIOTY_SPI_CS, 0);
+		gpio_put(Board::GPIO::RADIO_SPI_CS, 0);
 		spi_write_blocking(SPI_INTERFACE, dataOut, numBytes);
-		gpio_put(Board::GPIO::MIOTY_SPI_CS, 1);
+		gpio_put(Board::GPIO::RADIO_SPI_CS, 1);
 	}
 
 	/**
@@ -270,9 +272,9 @@ public:
 		// Allocate memory as we cannot read write on the same memory
 		uint8_t readData[numBytes];
 
-		gpio_put(Board::GPIO::MIOTY_SPI_CS, 0);
+		gpio_put(Board::GPIO::RADIO_SPI_CS, 0);
 		spi_write_read_blocking(SPI_INTERFACE, dataInOut, readData, numBytes);
-		gpio_put(Board::GPIO::MIOTY_SPI_CS, 1);
+		gpio_put(Board::GPIO::RADIO_SPI_CS, 1);
 
 		for(int i=0;i<numBytes;i++) {
 			dataInOut[i] = readData[i];

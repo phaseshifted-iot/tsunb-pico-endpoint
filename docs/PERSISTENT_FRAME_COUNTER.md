@@ -1,10 +1,10 @@
 # Persistent Frame Counter Implementation
 
-This document describes the implementation of persistent frame counter storage for the mioty endpoint example. The frame counter is crucial for mioty networks as it provides replay protection and ensures message uniqueness.
+This document describes the implementation of persistent frame counter storage for the TS-UNB Pico end-point example. The frame counter is crucial for mioty networks as it provides replay protection and ensures message uniqueness.
 
 ## Overview
 
-The mioty protocol uses an extended packet counter (`extPkgCnt`) that increments with each transmission. Previously, this counter would reset to 0 every time the MCU restarted, which could cause issues in production deployments:
+The TS-UNB protocol uses an extended packet counter (`extPkgCnt`) that increments with each transmission. Previously, this counter would reset to 0 every time the MCU restarted, which could cause issues in production deployments:
 
 1. **Replay Protection**: Networks could reject messages if they appear to be replays
 2. **Message Tracking**: Base stations might lose track of message sequence
@@ -48,7 +48,7 @@ Each slot is 16 bytes, allowing ~256 slots per sector.
 - `lib/utils/persistent_storage.hpp` - Header file with class definition
 - `lib/utils/persistent_storage.cpp` - Implementation of persistent storage
 - Updates to `src/app/application.cpp` - Integration with application logic
-- Updates to `drivers/mioty/ts_unb_driver.cpp` - Added frame counter access method
+- Updates to `drivers/tsunb/ts_unb_driver.cpp` - Added frame counter access method
 
 #### Integration Points
 
@@ -83,7 +83,7 @@ INFO: Loaded frame counter from persistent storage: 1234
 #### Transmission Behavior
 
 ```
-INFO: ✓ MIOTY transmission successful (packet #42)
+INFO: ✓ TS-UNB transmission successful (packet #42)
 DEBUG: Frame counter saved to persistent storage: 1235
 ```
 
@@ -155,7 +155,7 @@ DEBUG: Frame counter saved to persistent storage: 1235
 ```bash
 # Build and flash the firmware
 ninja -C build
-picotool load mioty_endpoint_example.uf2
+picotool load tsunb_pico_endpoint.uf2
 
 # Monitor serial output to verify counter persistence
 # Power cycle the device and observe that counter continues from last value

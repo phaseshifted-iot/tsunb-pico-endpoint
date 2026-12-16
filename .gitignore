@@ -61,3 +61,6 @@ coverage/
 
 # Package managers
 *.lock
+
+# Raspberry Pi Pico SDK import script (needed to build)
+!pico_sdk_import.cmake

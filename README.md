@@ -1,31 +1,19 @@
-# mioty End-Point Example
+# TS-UNB Pico End-Point Example
 
-## 🌐 What is mioty?
+**A TS-UNB (ETSI TS 103 357) end-point for Raspberry Pi Pico + RFM69HW, for use with mioty® networks**
 
-mioty (short for "massive-IoT" and also "my-IoT") is a revolutionary Low Power Wide Area Network (LPWAN) technology initially developed by Fraunhofer IIS. Today, mioty is promoted and advanced by the **mioty Alliance** and its members - a global community of companies, institutes, and developers working together to create the most accessible, robust, and efficient IoT connectivity solution on the market.
+> Formerly `mioty-pico-endpoint`. The repository was renamed because mioty® is a registered trademark and this project is not affiliated with its owners. Old links redirect.
 
-**Why mioty is perfect for IoT projects:**
+## 🌐 About mioty
 
-- **Long Range**: Up to 15km in rural areas, 3-5km in cities
-- **Ultra Low Power**: Devices can run for years on a single battery  
-- **Massive Capacity**: Supports 1 million+ daily telegrams per base station
-- **Robust Communication**: Works reliably even in challenging RF environments
-- **Cost Effective**: Less base stations needed to deploy your own network
+mioty® is an LPWAN technology based on the ETSI TS 103 357 TS-UNB standard (Telegram Splitting Ultra-Narrowband), developed by Fraunhofer IIS and promoted by the [mioty Alliance](https://mioty-alliance.com). Telegram splitting makes it robust against interference and lets one base station serve very many devices over long range with years of battery life. This example sends TS-UNB uplinks that mioty base stations can receive.
 
-Unlike other LPWAN technologies, mioty uses a unique telegram splitting approach that makes it extremely robust against interference and allows for truly massive device deployments.
+## 🎯 Modular Architecture Showcase
 
-## 🤝 About the mioty Alliance
-
-The **mioty Alliance** is a global ecosystem of technology leaders, hardware manufacturers, system integrators, and service companies united by a shared vision: enabling the most accessible, robust, and efficient massive IoT connectivity solution.
-
-The Alliance provides an open, standardized, and interoperable ecosystem across the entire IoT value chain - from end-point devices and base stations to IoT platforms and applications. This collaborative approach ensures that mioty technology continues to evolve and remains future-proof for all users.
-
-## 🎯 mioty End-Point Example: Modular Architecture Showcase
-
-This project is designed as a **comprehensive example** that demonstrates mioty technology concepts and modular architecture while remaining accessible to everyone. Built around affordable hardware for less than **$10**, it combines:
+This project is designed as a **comprehensive example** that demonstrates TS-UNB end-point concepts and modular architecture while remaining accessible to everyone. Built around affordable hardware for less than **$10**, it combines:
 
 - **Raspberry Pi Pico** (~$3) - Easily replaceable with any microcontroller
-- **HopeRF RFM69HW** (~$2) - Modular design allows any mioty radio module
+- **HopeRF RFM69HW** (~$2) - Modular design allows any TS-UNB capable radio module
 - **Open Source TS-UNB Library** from Fraunhofer - Can be swapped with commercial libraries
 
 **What makes this example special:**
@@ -34,16 +22,16 @@ This project is designed as a **comprehensive example** that demonstrates mioty 
 - **🏗️ Best Practice Patterns**: Shows clean architecture and separation of concerns
 - **📚 Educational Focus**: Every design decision is documented and explained for learning
 - **🔧 Accessible Hardware**: Uses widely available components to keep costs under $10
-- **🚀 End-to-End Demo**: Complete working system demonstrating mioty concepts
+- **🚀 End-to-End Demo**: Complete working system, from sensor to mioty® base station
 
-⚠️ **Important Note**: This open-source project is designed for **learning, experimentation, and getting started with mioty**. The modular architecture allows easy migration to production-grade components - replace the RP2040 with industrial microcontrollers, swap in commercial TS-UNB libraries from Fraunhofer or Stackforce, or use different radio modules as needed.
+⚠️ **Important Note**: This open-source project is designed for **learning, experimentation, and getting started with TS-UNB and mioty® networks**. The modular architecture allows easy migration to production-grade components - replace the RP2040 with industrial microcontrollers, swap in commercial TS-UNB libraries from Fraunhofer or Stackforce, or use different radio modules as needed.
 
 ## 🚀 Key Features & Concepts Demonstrated
 
-- **📋 Flexible Payload Design**: Example 8-byte header + sensor data format showcasing mioty concepts
+- **📋 Flexible Payload Design**: Example 8-byte header + sensor data format
 - **📑 Complete Blueprint Definition**: Demonstrates proper mioty blueprint creation for base station integration  
 - **🏗️ Modular Architecture**: Clean separation between hardware drivers, application logic, and configuration
-- **📡 mioty Integration Example**: Working TS-UNB protocol implementation with RFM69HW
+- **📡 TS-UNB Integration Example**: Working TS-UNB protocol implementation with RFM69HW
 - **📊 Efficient Data Transmission**: Binary payload format optimized for power and bandwidth
 - **🌡️ Extensible Sensor Framework**: Template showing how to add any sensor type
 - **🔧 Component Replaceability**: Every major component can be swapped for different hardware
@@ -52,10 +40,10 @@ This project is designed as a **comprehensive example** that demonstrates mioty 
 
 ## 📁 Modular Project Structure
 
-The project demonstrates **flexible, component-based organization** for mioty end-point development:
+The project demonstrates **flexible, component-based organization** for TS-UNB end-point development:
 
 ```text
-mioty-pico-endpoint/
+tsunb-pico-endpoint/
 ├── src/                          # Application layer (easily customizable)
 │   ├── main.cpp                  # Clean entry point and main loop
 │   ├── app/                      # Application business logic
@@ -69,7 +57,7 @@ mioty-pico-endpoint/
 │       └── payload_config.hpp    # Payload configuration interface
 ├── drivers/                      # Hardware abstraction layer (replaceable)
 │   ├── common/                   # Common driver utilities
-│   ├── mioty/                    # mioty protocol implementation
+│   ├── tsunb/                    # TS-UNB protocol implementation
 │   │   ├── ts_unb_driver.cpp     # TS-UNB driver implementation
 │   │   ├── ts_unb_driver.hpp     # TS-UNB driver interface
 │   │   └── ts_unb_lib_wrapper.h  # Library wrapper
@@ -107,7 +95,7 @@ mioty-pico-endpoint/
 - **Migration Path**: Start with example components, upgrade to specialized ones as needed
 - **Extensible Design**: Add new sensors or features without restructuring
 
-This structure demonstrates how to organize mioty projects for maximum flexibility and component reusability.
+This structure demonstrates how to organize TS-UNB end-point projects for maximum flexibility and component reusability.
 
 ## 🎯 Getting Started
 
@@ -160,7 +148,7 @@ Connect your RFM69HW module to the Raspberry Pi Pico following this simple wirin
 
 Here's a visual representation of the complete setup:
 
-![mioty End-Point Example Wiring Diagram](img/routing.png)
+![TS-UNB Pico End-Point Wiring Diagram](img/routing.png)
 
 *The diagram shows the Raspberry Pi Pico connected to the RFM69HW radio module with the antenna, following the pin connections specified in the table above.*
 
@@ -169,8 +157,8 @@ Here's a visual representation of the complete setup:
 1. **Get the code:**
 
 ```bash
-git clone https://github.com/phaseshifted-iot/mioty-pico-endpoint.git
-cd mioty-pico-endpoint
+git clone https://github.com/phaseshifted-iot/tsunb-pico-endpoint.git
+cd tsunb-pico-endpoint
 ```
 
 2. **Open in VS Code:**
@@ -204,17 +192,17 @@ Once your device is running, you can monitor its activity and debug any issues u
    - Set baud rate to 115200
    - You'll see real-time logs showing:
      - Sensor readings and calibration
-     - mioty transmission attempts and results
+     - TS-UNB transmission attempts and results
      - System status and error messages
      - Power management and sleep cycles
 
 💡 **Debugging Tip**: The logs will help you understand what your device is doing and troubleshoot any connectivity or sensor issues. Look for transmission confirmations and any error messages.
 
-🎉 **Success!** Your mioty node should now be running and sending temperature data every 60 seconds.
+🎉 **Success!** Your end-point should now be running and sending temperature data every 60 seconds.
 
-## 📡 mioty Concepts: Payload Design & Blueprint Creation
+## 📡 Payload Design & Blueprint Creation
 
-This example demonstrates **key mioty concepts** including payload design and blueprint creation, showing how to build a complete end-to-end mioty system.
+This example demonstrates payload design and blueprint creation, showing how to build a complete end-to-end system on a mioty® network.
 
 ### Binary Protocol Design Concepts
 
@@ -225,13 +213,13 @@ The system demonstrates a **compact binary protocol** that showcases:
 - **Extensible Design**: Easy to add new sensors while maintaining compatibility
 - **Blueprint Integration**: Proper definition for base station decoding
 
-### Complete mioty Data Flow Example
+### Complete Data Flow Example
 
-Every transmission demonstrates the full mioty pipeline:
+Every transmission demonstrates the full pipeline:
 
 1. **Sensor Reading** → Clean data acquisition with error handling
 2. **Payload Composition** → Binary formatting with proper scaling
-3. **mioty Transmission** → TS-UNB protocol implementation
+3. **TS-UNB Transmission** → TS-UNB protocol implementation
 4. **Blueprint Decoding** → Base station integration with structured output
 
 ### Example: Temperature Data Transmission
@@ -263,7 +251,7 @@ This section demonstrates **mioty blueprint creation** - showing how to define p
 
 ### Example Payload Structure
 
-This example uses a 10-byte payload format to demonstrate mioty concepts:
+This example uses a 10-byte payload format:
 
 ```
 [8-byte Header][2-byte Temperature Data]
@@ -301,7 +289,7 @@ This complete blueprint demonstrates how to define payload structures for mioty 
   "version": "1.0",
   "typeEui": "70b3d56770000001",
   "meta": {
-    "name": "mioty End-Point Example - Temperature Only",
+    "name": "TS-UNB Pico End-Point Example - Temperature Only",
     "vendor": "yourcompany",
     "description": "RP2040 + RFM69HW with internal temperature sensor"
   },
@@ -513,7 +501,7 @@ The system handles everything else automatically.
 
 ## 🔧 Learning from the Example
 
-This example provides **modular patterns and concepts** you can adapt for your own mioty projects. Every component demonstrates clean architecture and replaceability.
+This example provides **modular patterns and concepts** you can adapt for your own TS-UNB end-points. Every component demonstrates clean architecture and replaceability.
 
 ### Sensor Integration Concepts
 
@@ -535,11 +523,11 @@ The framework demonstrates patterns that **adapt to different needs**:
 - **Documentation Focus**: Every design decision is explained for learning
 - **Flexibility Examples**: Reference implementation showing component replaceability
 
-Use this example as a **starting point for your own mioty projects** - the modular patterns demonstrated here make it easy to customize for your specific needs.
+Use this example as a **starting point for your own TS-UNB end-points** - the modular patterns demonstrated here make it easy to customize for your specific needs.
 
-## 🚀 Building Your Own mioty Solutions
+## 🚀 Building Your Own End-Points
 
-This end-point example provides the **foundation and modular concepts** for creating your own mioty-connected devices. The patterns demonstrated here enable projects like:
+This end-point example provides the **foundation and modular concepts** for creating your own devices for mioty® networks. The patterns demonstrated here enable projects like:
 
 **Environmental Monitoring:**
 
@@ -559,7 +547,7 @@ This end-point example provides the **foundation and modular concepts** for crea
 - Custom payload structures following the blueprint concepts
 - Robust outdoor deployments using the demonstrated patterns
 
-**The mioty Advantage:**
+**Why TS-UNB:**
 
 With this example as your starting point, you can build devices that operate **for years on batteries** while communicating over **kilometers of range** - perfect for IoT applications where traditional connectivity falls short.
 
@@ -572,7 +560,7 @@ This project uses a dual-license structure:
 - **Framework Code**: Open Source (MIT License)
 - **TS-UNB-Lib**: Fraunhofer TS-UNB-Lib License (academic/non-commercial use)
 
-The Fraunhofer TS-UNB-Lib is included as a third-party library with its original licensing terms. For commercial use of the mioty protocol, contact Sisvel International S.A. for patent licensing.
+The Fraunhofer TS-UNB-Lib is included as a third-party library with its original licensing terms. For commercial use of TS-UNB (mioty®), contact Sisvel International S.A. for patent licensing.
 
 **Learn More:**
 
@@ -589,3 +577,7 @@ The Fraunhofer TS-UNB-Lib is included as a third-party library with its original
 ## 🤖 Acknowledgments
 
 This project has been developed with the invaluable assistance of **Claude Sonnet 4**, which helped design the architecture, write documentation, and ensure code quality throughout the development process.
+
+## Trademarks
+
+mioty® is a registered trademark of Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.; the mioty logo is a registered trademark of MIOTY Alliance e.V. This project is not affiliated with, endorsed by or certified by Fraunhofer, the MIOTY Alliance or Sisvel. "mioty" is used only to describe compatibility.

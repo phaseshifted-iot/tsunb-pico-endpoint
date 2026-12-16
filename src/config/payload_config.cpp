@@ -1,6 +1,6 @@
 /**
  * @file payload_config.cpp
- * @brief MIOTY payload structure configuration implementation
+ * @brief TS-UNB payload structure configuration implementation
  * 
  * Author: Phaseshifted, IoT Developer. This is an Open Source project and provided without any liability or support.
  * SPDX-License-Identifier: MIT

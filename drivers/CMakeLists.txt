@@ -3,4 +3,4 @@
 # Add driver subdirectories
 add_subdirectory(common)
 add_subdirectory(sensors)
-add_subdirectory(mioty)
+add_subdirectory(tsunb)

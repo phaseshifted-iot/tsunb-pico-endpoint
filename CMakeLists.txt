@@ -1,4 +1,4 @@
-# Mioty End-Point Example - Main CMakeLists.txt
+# TS-UNB Pico End-Point Example - Main CMakeLists.txt
 
 cmake_minimum_required(VERSION 3.13)
 
@@ -26,7 +26,7 @@ set(PICO_BOARD pico CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
-project(mioty_endpoint_example C CXX ASM)
+project(tsunb_pico_endpoint C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
@@ -47,8 +47,8 @@ add_executable(${PROJECT_NAME}
 # Link libraries in dependency order
 target_link_libraries(${PROJECT_NAME}
     app_lib
-    mioty_config
-    mioty_drivers
+    tsunb_config
+    tsunb_drivers
     sensor_drivers
     common_drivers
     utils_lib
