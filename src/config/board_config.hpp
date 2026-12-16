@@ -23,12 +23,12 @@ namespace Board {
     
     // GPIO pin assignments
     namespace GPIO {
-        // SPI pins for Mioty module (SPI0)
-        constexpr uint MIOTY_SPI_SCK  = 18;  // SCK: GP18
-        constexpr uint MIOTY_SPI_MOSI = 19;  // TX: GP19
-        constexpr uint MIOTY_SPI_MISO = 16;  // RX: GP16
-        constexpr uint MIOTY_SPI_CS   = 17;  // CSn: GP17
-        constexpr uint MIOTY_RESET    = 22;  // GP22 for Reset pin
+        // SPI pins for TS-UNB module (SPI0)
+        constexpr uint RADIO_SPI_SCK  = 18;  // SCK: GP18
+        constexpr uint RADIO_SPI_MOSI = 19;  // TX: GP19
+        constexpr uint RADIO_SPI_MISO = 16;  // RX: GP16
+        constexpr uint RADIO_SPI_CS   = 17;  // CSn: GP17
+        constexpr uint RADIO_RESET    = 22;  // GP22 for Reset pin
         
         // I2C pins for sensors
         // I2C0 interface
@@ -45,9 +45,9 @@ namespace Board {
     
     // Communication interfaces
     namespace Comm {
-        // SPI interface for Mioty module
-        #define MIOTY_SPI_INTERFACE spi0
-        constexpr uint MIOTY_SPI_BAUDRATE = 4000000; // 4 MHz for Mioty RFM69HW
+        // SPI interface for TS-UNB module
+        #define RADIO_SPI_INTERFACE spi0
+        constexpr uint RADIO_SPI_BAUDRATE = 4000000; // 4 MHz for TS-UNB RFM69HW
         
         // I2C interfaces
         #define I2C0_INTERFACE i2c0

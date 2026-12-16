@@ -10,8 +10,8 @@ target_include_directories(app_lib PUBLIC
 )
 
 target_link_libraries(app_lib
-    mioty_config
-    mioty_drivers
+    tsunb_config
+    tsunb_drivers
     utils_lib
     pico_stdlib
     hardware_watchdog

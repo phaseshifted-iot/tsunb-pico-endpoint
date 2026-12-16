@@ -9,12 +9,12 @@
 #pragma once
 
 #include "board_config.hpp"
-#include "../../drivers/mioty/ts_unb_driver.hpp"
+#include "../../drivers/tsunb/ts_unb_driver.hpp"
 
 namespace Config {
     // Application version
     constexpr const char* APP_VERSION = "1.0.0";
-    constexpr const char* APP_NAME = "Mioty End-Point Example";
+    constexpr const char* APP_NAME = "TS-UNB Pico End-Point Example";
     
     // Firmware version for payload header (1-byte each)
     constexpr uint8_t FIRMWARE_VERSION_MAJOR = 1;
@@ -43,12 +43,12 @@ namespace Config {
     // set offset to 7.3°C to correct the reading
     constexpr float TEMPERATURE_CALIBRATION_OFFSET_C = 4.2f;
     
-    // Mioty/TS-UNB settings
-    constexpr bool ENABLE_MIOTY = true;
-    constexpr uint32_t MIOTY_TRANSMISSION_INTERVAL_MS = 30000; // 30 seconds
+    // TS-UNB settings
+    constexpr bool ENABLE_RADIO = true;
+    constexpr uint32_t TX_INTERVAL_MS = 30000; // 30 seconds
 
-    // Mioty/TS-UNB radio configuration
-    namespace Mioty {
+    // TS-UNB radio configuration
+    namespace Radio {
         // Network and device identification: 2b7e151628aed2a6abf7158809cf4f3c
         constexpr uint8_t NETWORK_KEY[16] = {0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6,
                                            0xab, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c};

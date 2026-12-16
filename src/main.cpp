@@ -74,7 +74,7 @@ This file is part of a Third-Party Modified Version of the Fraunhofer TS-UNB-Lib
 
 /**
  * @file main.cpp
- * @brief Main application entry point for Mioty End-Point Example with TS-UNB integration
+ * @brief Main application entry point for TS-UNB Pico End-Point Example with TS-UNB integration
  * 
  * Author: Phaseshifted, IoT Developer. This is an Open Source project and provided without any liability or support.
  * SPDX-License-Identifier: MIT
@@ -92,7 +92,7 @@ int main() {
     // Give time for USB serial connection
     sleep_ms(3000);
     
-    printf("\n\n=== MIOTY PICO ENDPOINT STARTING ===\n");
+    printf("\n\n=== TS-UNB PICO ENDPOINT STARTING ===\n");
     printf("Main: stdio initialized\n");
     
     // Initialize LED for error indication

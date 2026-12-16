@@ -18,7 +18,7 @@ void print_hex(const uint8_t* data, size_t length) {
 }
 
 int main() {
-    printf("=== MIOTY Payload Configuration Test ===\n\n");
+    printf("=== TS-UNB Payload Configuration Test ===\n\n");
     
     // Test payload builder
     PayloadConfig::PayloadBuilder builder;
